@@ -1,12 +1,21 @@
-import Image from "next/image";
-
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <span>vehicle</span>
-        <div>3d</div>
-      </main>
-    </div>
+    <main className="relative h-svh w-full overflow-hidden bg-[radial-gradient(ellipse_at_50%_45%,#26262b_0%,#0a0a0b_70%)]">
+      {/* ფენა 1: უკანა ტექსტი */}
+      <h1>VEHICLE</h1>
+
+      {/* ფენა 2: აქ ჩაჯდება 3D (ნაბიჯი 2) */}
+      <div className="absolute inset-0" />
+
+      {/* ფენა 3: UI */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 p-6 text-center md:p-12">
+        <h2 className="text-2xl font-medium md:text-4xl">
+          3D Vehicle Maintenance
+        </h2>
+        <p className="mt-2 text-sm text-zinc-400 md:text-base">
+          Drag to rotate
+        </p>
+      </div>
+    </main>
   );
 }
