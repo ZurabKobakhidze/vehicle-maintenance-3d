@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Center, Environment, useGLTF } from "@react-three/drei";
+import { Center, Environment, Lightformer, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 
 const MODEL_URL = "/models/kenworth.glb";
@@ -13,9 +13,27 @@ function Turntable({ children }: { children: React.ReactNode }) {
 
   useFrame((_, delta) => {
     if (!ref.current) return;
-    ref.current.rotation.y -= delta * 0.15;
+    ref.current.rotation.y -= delta * 0.05;
   });
   return <group ref={ref}>{children}</group>;
+}
+
+function StudioLights() {
+  return (
+    <Environment
+      files="/hdri/warehouse-with-lights.hdr"
+      frames={1}
+      resolution={256}
+    >
+      <Lightformer
+        form="circle"
+        intensity={0.7}
+        rotation-x={Math.PI / 2}
+        position={[0, 5, 0]}
+        scale={[15, 15, 15]}
+      />
+    </Environment>
+  );
 }
 
 function Vehicle() {
@@ -50,8 +68,7 @@ export default function Scene() {
         <Turntable>
           <Vehicle />
         </Turntable>
-
-        <Environment preset="warehouse" />
+        <StudioLights />
       </Suspense>
     </Canvas>
   );
