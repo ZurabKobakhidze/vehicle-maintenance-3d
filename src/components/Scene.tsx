@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   Center,
@@ -33,7 +33,7 @@ function StudioLights() {
     >
       <Lightformer
         form="circle"
-        intensity={0.7}
+        intensity={1}
         rotation-x={Math.PI / 2}
         position={[0, 5, 0]}
         scale={[15, 15, 15]}
@@ -66,6 +66,44 @@ function ResponsiveCamera() {
   return null;
 }
 
+const FLOOR_RADIUS = 8; // სატვირთოს ტრიალის წრე ~4.5-ია, ამიტომ გადასვლა მის გარეთ იწყება
+
+function Floor() {
+  // ფოტოს ნაცვლად: რადიალური გრადიენტი, კოდით დახატული 2D canvas-ზე
+  const fade = useMemo(() => {
+    const size = 256;
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("2D canvas is not supported");
+
+    const half = size / 2;
+    const gradient = ctx.createRadialGradient(half, half, 0, half, half, half);
+    gradient.addColorStop(0, "white"); // ცენტრი: სრულად ხილული
+    gradient.addColorStop(0.4, "white");
+    gradient.addColorStop(1, "black"); // კიდე: სრულად გამჭვირვალე
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, size, size);
+
+    return new THREE.CanvasTexture(canvas);
+  }, []);
+
+  useEffect(() => () => fade.dispose(), [fade]);
+
+  return (
+    <mesh rotation-x={-Math.PI / 2} position={[0, -0.01, 0]} renderOrder={-1}>
+      <circleGeometry args={[FLOOR_RADIUS, 64]} />
+      <meshBasicMaterial
+        color="#26262b"
+        alphaMap={fade}
+        transparent
+        depthWrite={false}
+        toneMapped={false}
+      />
+    </mesh>
+  );
+}
+
 export default function Scene() {
   return (
     <Canvas camera={{ position: [10, 4, 10], fov: 40 }} dpr={[1, 1.75]}>
@@ -74,7 +112,8 @@ export default function Scene() {
         <Turntable>
           <Vehicle />
         </Turntable>
-        <ContactShadows position={[0, 0, 0]} scale={14} blur={2} far={4} />
+        <Floor />
+        <ContactShadows position={[0, 0, 0]} scale={14} blur={1} far={10} />
         <StudioLights />
       </Suspense>
     </Canvas>
