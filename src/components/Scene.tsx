@@ -2,7 +2,13 @@
 
 import { Suspense, useEffect, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Center, Environment, Lightformer, useGLTF } from "@react-three/drei";
+import {
+  Center,
+  Environment,
+  Lightformer,
+  ContactShadows,
+  useGLTF,
+} from "@react-three/drei";
 import * as THREE from "three";
 
 const MODEL_URL = "/models/kenworth.glb";
@@ -68,6 +74,7 @@ export default function Scene() {
         <Turntable>
           <Vehicle />
         </Turntable>
+        <ContactShadows position={[0, 0, 0]} scale={14} blur={2} far={4} />
         <StudioLights />
       </Suspense>
     </Canvas>
